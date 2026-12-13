@@ -1,0 +1,7 @@
+gemini_key.txt
+ai_cache.json
+ai_down.json
+__pycache__/
+*.pyc
+.deps_ok
+.env

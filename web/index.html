@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domen Radar</title>
+<style>
+:root{
+  --bg:#070d18; --bg2:#0d1626; --panel:#111c30; --line:#1f2e48; --ink:#e8eef7; --mut:#93a4bd;
+  --cy:#38d9c0; --red:#ff6b5e; --amb:#ffb84a; --grn:#3fd68a; --blue:#6aa8ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#12315a55,transparent),radial-gradient(900px 500px at -10% 10%,#0e4a4655,transparent),var(--bg);
+  color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:.3px}
+.logo svg{width:34px;height:34px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--mut);background:#0b1424;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 8px var(--grn)}
+.dot.off{background:#667;box-shadow:none}
+
+.hero{text-align:center;padding:36px 0 18px}
+.hero h1{font-size:clamp(30px,5.4vw,54px);line-height:1.1;margin:0 0 14px;font-weight:800;letter-spacing:-.5px}
+.hero h1 span{background:linear-gradient(90deg,var(--cy),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 auto;max-width:620px;color:var(--mut);font-size:18px}
+
+form{margin:30px auto 0;max-width:760px}
+.box{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 10px 40px #0007, 0 0 0 0 var(--cy);transition:box-shadow .2s,border-color .2s}
+.box:focus-within{border-color:var(--cy);box-shadow:0 10px 40px #0007,0 0 0 4px #38d9c022}
+.box svg{width:24px;height:24px;margin:14px 4px 0 12px;flex:none;color:var(--mut)}
+input[type=text]{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font-size:20px;padding:12px 6px}
+input::placeholder{color:#5f708b}
+button.go{border:0;border-radius:12px;padding:0 28px;font-size:17px;font-weight:700;color:#04201c;background:linear-gradient(135deg,var(--cy),#7be9a8);cursor:pointer;transition:transform .12s,filter .2s}
+button.go:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button.go:disabled{opacity:.6;cursor:wait;transform:none}
+.opts{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;color:var(--mut);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#0b1424;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:var(--cy);color:var(--cy)}
+label.sw{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.sw input{display:none}
+.sw i{width:40px;height:22px;border-radius:99px;background:#26364f;position:relative;transition:.2s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--cy)}
+.sw input:checked+i:after{left:21px}
+
+#out{margin:34px 0 10px}
+.card{background:linear-gradient(180deg,#12203a,#0f1a2e);border:1px solid var(--line);border-radius:20px;padding:26px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card h3{margin:0 0 14px;font-size:13px;letter-spacing:1.5px;color:var(--mut);font-weight:700;display:flex;align-items:center;gap:8px}
+.card h3 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1d3050;color:var(--cy);font-size:12px}
+
+.scan{text-align:center;padding:50px 20px}
+.radar{width:120px;height:120px;margin:0 auto 22px;border-radius:50%;border:2px solid #1f3a5c;position:relative;background:
+  radial-gradient(circle,transparent 30%,#1f3a5c 31%,transparent 32%),radial-gradient(circle,transparent 60%,#1f3a5c 61%,transparent 62%);overflow:hidden}
+.radar:after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,#38d9c066,transparent 30%);animation:spin 1.4s linear infinite;border-radius:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scan p{margin:4px 0;color:var(--mut)}
+.scan .step{color:var(--ink);font-size:18px;min-height:28px}
+
+.top{display:grid;grid-template-columns:260px 1fr;gap:26px;align-items:center}
+@media(max-width:700px){.top{grid-template-columns:1fr;text-align:center}}
+.gauge{position:relative;width:260px;margin:0 auto}
+.gauge svg{width:100%;display:block}
+.gauge .pct{position:absolute;left:0;right:0;bottom:6px;text-align:center}
+.gauge .pct b{font-size:44px;line-height:1;font-weight:800}
+.gauge .pct small{display:block;color:var(--mut);font-size:13px;letter-spacing:1px}
+.badge{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:26px;padding:8px 20px;border-radius:12px;letter-spacing:.5px}
+.v-MALICIOUS{--c:var(--red)} .v-SUSPICIOUS{--c:var(--amb)} .v-ok{--c:var(--grn)}
+.badge{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.anat{font-family:Consolas,"Cascadia Mono",monospace;font-size:clamp(20px,3.4vw,30px);margin:14px 0 4px;word-break:break-all}
+.anat .s{color:#6b7e9c}.anat .n{color:#fff;font-weight:700}.anat .t{color:var(--cy)}
+.anat-l{display:flex;gap:18px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.basis{margin:14px 0 0;color:var(--ink)}
+.advice{margin:10px 0 0;color:var(--mut);font-size:15px}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fact{font-size:13px;padding:4px 10px;border-radius:8px;background:#0b1424;border:1px solid var(--line);color:var(--mut)}
+.fact b{color:var(--ink)}
+
+.bar{margin:14px 0 18px}
+.bar .l{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:6px}
+.bar .l b{color:var(--ink)}
+.track{height:10px;background:#0a1220;border-radius:99px;position:relative;overflow:visible}
+.fill{height:100%;border-radius:99px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.tick{position:absolute;top:-5px;width:2px;height:20px;background:#fff;opacity:.8}
+.tick span{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mut);white-space:nowrap}
+.small{font-size:13px;color:var(--mut)}
+.bar+.small{margin-top:26px}
+ul.rs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+ul.rs li{padding:10px 12px 10px 14px;border-radius:10px;background:#0b1424;border-left:3px solid var(--c,#456);font-size:15px}
+ul.rs li.st{--c:var(--red)} ul.rs li.md{--c:var(--amb)} ul.rs li.in{--c:var(--grn)}
+.empty{color:var(--mut);font-size:15px}
+.aiv{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.aiv .badge{font-size:18px;padding:5px 14px}
+.brand{display:inline-block;margin:6px 0;padding:3px 10px;border-radius:8px;background:#2b1e12;color:var(--amb);font-size:14px}
+.note{background:#0b1424;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--mut);margin-top:10px}
+.err{color:#ffb4ad}
+
+.cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+@media(max-width:700px){.cmp{grid-template-columns:1fr 1fr}}
+.cmp div{background:#0b1424;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.cmp small{display:block;color:var(--mut);font-size:12px;letter-spacing:1px;margin-bottom:6px}
+.cmp b{color:var(--c);font-size:17px}
+.fin{border-color:var(--c)!important;box-shadow:0 0 0 1px var(--c) inset}
+
+.hist{margin-top:30px}
+.hist h4{margin:0 0 10px;color:var(--mut);font-size:13px;letter-spacing:1.5px}
+.hist .chip{display:inline-flex;gap:8px;align-items:center}
+.hist .chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:50px 0 20px}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+.stat{border:1px solid var(--line);border-radius:16px;padding:16px;background:#0b1424;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--cy)}
+.stat span{font-size:13px;color:var(--mut)}
+footer{padding:20px 0 50px;color:#6d7f9b;font-size:13px;text-align:center}
+.fade{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 48 48" fill="none"><path d="M24 4 7 10v12c0 11 7 18 17 22 10-4 17-11 17-22V10L24 4Z" stroke="#38d9c0" stroke-width="2.5"/><circle cx="24" cy="23" r="7" stroke="#6aa8ff" stroke-width="2.5"/><path d="M29 28l6 6" stroke="#6aa8ff" stroke-width="2.5" stroke-linecap="round"/></svg>
+      Domen Radar
+    </div>
+    <div class="pills">
+      <div class="pill"><span class="dot"></span>ML modeli hazırdır</div>
+      <div class="pill" id="aiPill"><span class="dot off"></span>AI: yoxlanılır...</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Bu domen <span>təhlükəlidirmi?</span></h1>
+    <p>Maşın öyrənməsi, ekspert qaydaları və Gemini AI birlikdə domen adını yoxlayır və səbəbini sadə dillə izah edir.</p>
+    <form id="f" autocomplete="off">
+      <div class="box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.500 0 18M12 3c-3 3.5-3 14.500 0 18"/></svg>
+        <input id="q" type="text" placeholder="məsələn: amaz0n.com və ya https://site.az/giris" autofocus spellcheck="false">
+        <button class="go" id="go" type="submit">Yoxla</button>
+      </div>
+      <div class="opts">
+        <div class="chips" id="ex"></div>
+        <label class="sw"><input type="checkbox" id="ai" checked><i></i>AI təhlili</label>
+      </div>
+    </form>
+  </section>
+
+  <div id="out"></div>
+  <div class="hist" id="hist" hidden><h4>SON YOXLAMALAR</h4><div class="chips" id="hl"></div></div>
+
+  <div class="stats" id="stats"></div>
+  <footer>Yalnız domen adına əsaslanan köməkçi vasitədir. Nəticə mütləq hökm deyil, şübhəli saytda məlumat daxil etməyin.</footer>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const NAMES = {MALICIOUS: "TƏHLÜKƏLİ", SUSPICIOUS: "ŞÜBHƏLİ", ok: "TƏMİZ"};
+const AINAMES = {malicious: "MALICIOUS", suspicious: "SUSPICIOUS", benign: "ok"};
+const COLORS = {MALICIOUS: "#ff6b5e", SUSPICIOUS: "#ffb84a", ok: "#3fd68a"};
+const ADVICE = {
+  MALICIOUS: "Bu saytı açmayın, parol, kart və ya şəxsi məlumat daxil etməyin.",
+  SUSPICIOUS: "Ehtiyatlı olun. Ünvanı rəsmi mənbədən yoxlayın, məlumat daxil etməzdən əvvəl əmin olun.",
+  ok: "Domen adında ciddi təhlükə əlaməti tapılmadı. Yenə də ünvanı diqqətlə yoxlayın."
+};
+const EXAMPLES = ["amaz0n.com", "linked1n.com", "kapitalbank-verification.com", "google.com", "bücher.de"];
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const pct = (x) => Math.round(x * 100) + "%";
+
+let aiModel = "";
+fetch("/api/status").then(r => r.json()).then(s => {
+  aiModel = s.ai_model;
+  $("#aiPill").innerHTML = "";
+  const d = el("span", "dot" + (s.ai_enabled ? "" : " off"));
+  $("#aiPill").append(d, document.createTextNode(s.ai_enabled ? "AI: " + prettyModel(s.ai_model) : "AI: açar yoxdur"));
+  if (!s.ai_enabled) { $("#ai").checked = false; $("#ai").disabled = true; }
+  const st = $("#stats");
+  [[s.total.toLocaleString("az"), "domen nümunəsi ilə öyrədilib"], [s.roc_auc.toFixed(3), "ROC-AUC (test dəsti)"],
+   [(s.precision * 100).toFixed(1) + "%", "«təhlükəli» dedikdə dəqiqlik"], [(s.fpr * 100).toFixed(1) + "%", "zərərsizlərdə yanlış həyəcan"]]
+    .forEach(([b, t]) => { const x = el("div", "stat"); x.append(el("b", "", b), el("span", "", t)); st.append(x); });
+}).catch(() => { $("#aiPill").lastChild.textContent = "AI: naməlum"; });
+
+function prettyModel(m) { return (m || "").replace(/^gemini-/, "Gemini ").replace(/-/g, " ").replace(/\b(flash|lite|pro)\b/g, (w) => w[0].toUpperCase() + w.slice(1)); }
+
+EXAMPLES.forEach(x => { const c = el("button", "chip", x); c.type = "button"; c.onclick = () => { $("#q").value = x; run(x); }; $("#ex").append(c); });
+
+// ---------- history
+function histGet() { try { return JSON.parse(localStorage.getItem("dr_hist") || "[]"); } catch (e) { return []; } }
+function histAdd(host, verdict) {
+  let h = histGet().filter(x => x.h !== host); h.unshift({h: host, v: verdict}); h = h.slice(0, 8);
+  try { localStorage.setItem("dr_hist", JSON.stringify(h)); } catch (e) {}
+  histShow();
+}
+function histShow() {
+  const h = histGet(); $("#hist").hidden = !h.length; const box = $("#hl"); box.innerHTML = "";
+  h.forEach(x => { const c = el("button", "chip"); c.type = "button"; c.style.setProperty("--c", COLORS[x.v] || "#888");
+    c.append(el("i"), document.createTextNode(x.h)); c.onclick = () => { $("#q").value = x.h; run(x.h); }; box.append(c); });
+}
+histShow();
+
+// ---------- scanning animation
+let timer = null;
+function scanning(withAI) {
+  const out = $("#out"); out.innerHTML = "";
+  const c = el("div", "card scan fade"); c.append(el("div", "radar"));
+  const step = el("p", "step"), sub = el("p", "", "");
+  c.append(step, sub); out.append(c);
+  const steps = ["Domen təmizlənir və hissələrə bölünür...", "ML modelləri risk balını hesablayır...", "Qaydalar yoxlanılır: brend təqlidi, şübhəli sözlər...", withAI ? "Gemini AI rəy verir..." : "Nəticə hazırlanır..."];
+  let i = 0, t0 = Date.now(); step.textContent = steps[0];
+  timer = setInterval(() => {
+    const s = (Date.now() - t0) / 1000; i = Math.min(steps.length - 1, Math.floor(s / 0.9));
+    step.textContent = steps[i];
+    sub.textContent = (withAI && i === steps.length - 1 && s > 6) ? "AI cavabı gözlənilir (" + Math.floor(s) + " san.)" : "";
+  }, 250);
+}
+
+// ---------- rendering
+function gauge(score, color) {
+  const R = 100, C = Math.PI * R;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 240 135");
+  const mk = (stroke, dash, cls) => { const p = document.createElementNS(ns, "path"); p.setAttribute("d", "M20 120 A100 100 0 0 1 220 120"); p.setAttribute("fill", "none");
+    p.setAttribute("stroke", stroke); p.setAttribute("stroke-width", "18"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-dasharray", dash); return p; };
+  const bg = mk("#1a2a44", C + " " + C);
+  const fg = mk(color, "0 " + C); fg.style.transition = "stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)";
+  svg.append(bg, fg);
+  requestAnimationFrame(() => requestAnimationFrame(() => fg.setAttribute("stroke-dasharray", (C * score) + " " + C)));
+  return svg;
+}
+
+function bar(label, val, color, thr) {
+  const b = el("div", "bar"), l = el("div", "l"); l.append(el("span", "", label), el("b", "", pct(val)));
+  const tr = el("div", "track"), f = el("div", "fill"); f.style.background = color; tr.append(f);
+  if (thr != null) { const t = el("div", "tick"); t.style.left = (thr * 100) + "%"; t.append(el("span", "", "hədd " + pct(thr))); tr.append(t); }
+  b.append(l, tr); requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = Math.max(2, val * 100) + "%"; }));
+  return b;
+}
+const riskColor = (p) => p >= 0.7 ? COLORS.MALICIOUS : p >= 0.35 ? COLORS.SUSPICIOUS : COLORS.ok;
+
+function render(r) {
+  const out = $("#out"); out.innerHTML = "";
+  if (!r.valid) {
+    const c = el("div", "card fade"); c.append(el("h3", "", "GİRİŞ QƏBUL EDİLMƏDİ"), el("p", "err", r.problem || "Düzgün domen adı daxil edin."));
+    out.append(c); return;
+  }
+  const v = r.verdict, col = COLORS[v];
+  const main = el("div", "card fade v-" + v), top = el("div", "top");
+  const g = el("div", "gauge"); g.append(gauge(r.score, col));
+  const pc = el("div", "pct"); const pb = el("b", "", pct(r.score)); pb.style.color = col; pc.append(pb, el("small", "", "RİSK SƏVİYYƏSİ")); g.append(pc);
+  const info = el("div");
+  info.append(el("div", "badge", NAMES[v]));
+  const an = el("div", "anat");
+  if (r.subdomain) an.append(el("span", "s", r.subdomain + "."));
+  an.append(el("span", "n", r.sld), el("span", "t", "." + r.tld)); info.append(an);
+  const al = el("div", "anat-l"); if (r.subdomain) al.append(el("span", "", "alt domen")); al.append(el("span", "", "əsas ad"), el("span", "", "sonluq")); info.append(al);
+  info.append(el("p", "basis", r.basis), el("p", "advice", ADVICE[v]));
+  const fc = el("div", "facts");
+  [["uzunluq", r.facts.length], ["tire", r.facts.hyphens], ["rəqəm", r.facts.digits], ["təsadüfilik", r.facts.entropy.toFixed(2)]]
+    .forEach(([k, x]) => { const f = el("span", "fact", k + " "); f.append(el("b", "", String(x))); fc.append(f); });
+  info.append(fc);
+  top.append(g, info); main.append(top);
+
+  // three panels
+  const grid = el("div", "grid");
+  // ML
+  const ml = el("div", "card"); ml.append(el("h3", "", "")); ml.firstChild.innerHTML = "<b>1</b> MAŞIN ÖYRƏNMƏSİ";
+  ml.append(bar("Xətti model (simvol parçaları)", r.ml_linear, riskColor(r.ml_linear)), bar("Ağac modeli (statistik əlamətlər)", r.ml_trees, riskColor(r.ml_trees)),
+            bar("Ansambl (yekun ML balı)", r.ml, riskColor(r.ml), r.threshold));
+  ml.append(el("p", "small", r.ml >= r.threshold ? "Bal qərar həddindən yuxarıdır." : "Bal qərar həddindən aşağıdır."));
+  if (r.popular) ml.append(el("div", "note", "Domen məşhur saytlar siyahısındadır, bu səbəbdən yekun risk aşağı salınıb."));
+  // Rules
+  const ru = el("div", "card"); ru.append(el("h3", "", "")); ru.firstChild.innerHTML = "<b>2</b> QAYDA YOXLAMALARI";
+  const ul = el("ul", "rs");
+  r.strong.forEach(x => ul.append(el("li", "st", x)));
+  r.medium.forEach(x => ul.append(el("li", "md", x)));
+  if (r.popular && r.popular_note) ul.append(el("li", "in", r.popular_note));
+  if (ul.children.length) ru.append(ul); else ru.append(el("p", "empty", "Heç bir şübhəli qayda siqnalı tapılmadı."));
+  // AI
+  const ai = el("div", "card"); ai.append(el("h3", "", "")); ai.firstChild.innerHTML = "<b>3</b> GEMINI AI TƏHLİLİ";
+  if (!r.ai_enabled) ai.append(el("p", "empty", "AI söndürülüb və ya açar yoxdur (gemini_key.txt)."));
+  else if (!r.ai) ai.append(el("p", "empty", "AI sorğusu göndərilmədi."));
+  else if (r.ai.error) ai.append(el("p", "err", "AI cavab vermədi: " + r.ai.error), el("div", "note", "Nəticə yalnız ML və qaydalarla verildi."));
+  else {
+    const a = r.ai, k = AINAMES[a.verdict] || "ok", row = el("div", "aiv v-" + k);
+    row.append(el("div", "badge", NAMES[k]), el("span", "small", "əminlik " + pct(a.confidence))); ai.append(row);
+    ai.append(bar("AI əminliyi", a.confidence, COLORS[k]));
+    if (a.brand) ai.append(el("span", "brand", "Təqlid edilən brend: " + a.brand));
+    if (a.reasons) ai.append(el("p", "", a.reasons));
+    if (r.ai_effect && r.ai_effect.length) ai.append(el("div", "note", "Qərara təsiri: " + r.ai_effect.join("; ")));
+    else ai.append(el("div", "note", "AI rəyi qərarı dəyişmədi, yanında göstərilir."));
+  }
+  grid.append(ml, ru, ai); main.append(grid);
+
+  // comparison
+  const cmp = el("div", "card"); cmp.style.marginTop = "16px"; cmp.append(el("h3", "", "MƏNBƏLƏRİN MÜQAYİSƏSİ"));
+  const cg = el("div", "cmp");
+  const mlV = r.popular ? "ok" : (r.ml >= r.threshold ? "MALICIOUS" : r.ml >= 0.35 ? "SUSPICIOUS" : "ok");
+  const ruV = r.popular ? "ok" : (r.strong.length ? "MALICIOUS" : r.medium.length ? "SUSPICIOUS" : "ok");
+  const aiV = (r.ai && !r.ai.error) ? (AINAMES[r.ai.verdict] || "ok") : null;
+  [["ML", mlV], ["QAYDALAR", ruV], ["AI", aiV], ["YEKUN", v]].forEach(([n, x], i) => {
+    const d = el("div", i === 3 ? "fin" : ""); d.style.setProperty("--c", x ? COLORS[x] : "#6d7f9b");
+    d.append(el("small", "", n), el("b", "", x ? NAMES[x] : "yoxdur")); cg.append(d);
+  });
+  cmp.append(cg, el("p", "small", "Təhlil " + r.seconds.toFixed(1) + " san. çəkdi. Google-a yalnız host adı göndərilir."));
+  cmp.lastChild.style.marginTop = "12px";
+  main.append(cmp);
+  out.append(main);
+  histAdd(r.host, v);
+}
+
+async function run(raw) {
+  raw = (raw || "").trim(); if (!raw) { $("#q").focus(); return; }
+  const withAI = $("#ai").checked && !$("#ai").disabled;
+  $("#go").disabled = true; scanning(withAI);
+  try {
+    const resp = await fetch("/api/analyze", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({domain: raw, ai: withAI})});
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "server xətası");
+    render(data);
+  } catch (e) {
+    const out = $("#out"); out.innerHTML = ""; const c = el("div", "card fade");
+    c.append(el("h3", "", "XƏTA"), el("p", "err", String(e.message || e) + ". Server işləyirmi? BASLAT.bat pəncərəsini yoxlayın."));
+    out.append(c);
+  } finally { clearInterval(timer); $("#go").disabled = false; }
+}
+$("#f").addEventListener("submit", (e) => { e.preventDefault(); run($("#q").value); });
+</script>
+</body>
+</html>
